@@ -1,0 +1,57 @@
+{% extends "base/base.html" %}
+
+{% block title %}Moje Úkoly{% endblock %}
+
+
+{% block content %}
+
+<div class="row mb-5">
+    <div class="col-md-10 offset-md-1">
+        
+        <h1 class="mb-4">Moje úkoly</h1>
+
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h2 class="h4 mb-0 ms-1">Přehled všech úkolů, ke kterým jste přiřazeni:</h2>
+            </div>
+
+            <div class="list-group list-group-flush overflow-auto" style="max-height: 700px;">
+                
+                {% for ukol in ukoly %}
+                <a href="{% url 'detail_ukolu' ukol.id %}" class="list-group-item list-group-item-action p-3 ms-0">
+                    <div class="d-flex w-100 justify-content-between">
+                        <div>
+                            <h5 class="mb-1">{{ ukol.nazev }}</h5>
+                            <small class="text-muted">
+                                <strong>Projekt:</strong> {{ ukol.projekt.nazev }}
+                            </small>
+                        </div>
+                        
+                        <div class="text-end" style="min-width: 100px;">
+                            <span class="badge 
+                                {% if ukol.stav.nazev_stavu == 'Nový' %} bg-secondary
+                                {% elif ukol.stav.nazev_stavu == 'V řešení' %} bg-primary
+                                {% else %} bg-success {% endif %} rounded-pill">
+                                {{ ukol.stav.nazev_stavu }}
+                            </span>
+                            <br>
+                            <span class="badge bg-warning text-dark mt-1 rounded-pill">
+                                {{ ukol.priorita.nazev_priority }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <p class="mb-1 mt-2 text-muted small">
+                        <strong>Termín:</strong> {{ ukol.termin|date:"d.m.Y"|default:"Není zadán" }}
+                    </p>
+                </a>
+                
+                {% empty %}
+                <div class="list-group-item p-4">
+                    <div class="alert alert-success text-center mb-0">
+                        Skvělá práce! Nemáte přiřazeny žádné aktivní úkoly.
+                    </div>
+                </div>
+                {% endfor %}
+                
+            </div> </div> </div> </div> {% endblock %}

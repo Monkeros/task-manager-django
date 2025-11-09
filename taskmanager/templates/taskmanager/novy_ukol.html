@@ -1,0 +1,64 @@
+{% extends "base/base.html" %}
+
+{% block title %}Nový úkol pro {{ projekt.nazev }}{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h3 mb-0 ms-1">Nový úkol - {{ projekt.nazev }}</h1>
+
+                <a href="{% url 'kanban_nastenka' projekt.id %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    &larr; Zpět na Kanban
+                </a>
+
+            </div>
+            <div class="card-body py-3 px-3">
+                
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ formular.nazev.id_for_label }}" class="form-label form-constrol">Název úkolu:</label>
+                        {{ formular.nazev }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ formular.popis.id_for_label }}" class="form-label">Popis:</label>
+                        {{ formular.popis }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formular.priorita.id_for_label }}" class="form-label">Priorita:</label>
+                            {{ formular.priorita }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ formular.termin.id_for_label }}" class="form-label">Termín:</label>
+                            {{ formular.termin }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ formular.stitky.id_for_label }}" class="form-label">Štítky:</label>
+                        <div class="form-control rounded-4" style="height: 150px; overflow-y: auto;">
+                            {{ formular.stitky }}
+                        </div>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill">Vytvořit úkol</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

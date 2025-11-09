@@ -1,0 +1,101 @@
+{% extends "base/base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Zaoblení pro tlačítka (Dnes, <, >) */
+    #calendar-container .fc-button {
+        border-radius: 1.5rem !important; 
+        margin: 0 0.2rem !important;
+    }
+
+    #calendar-container .fc-listWeek-button {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* Zaoblení pro události (úkoly/projekty) */
+    #calendar-container .fc-event {
+        border-radius: 1.5rem !important;
+        border: none !important;
+
+        display: flex !important;           /* Aktivujeme flexbox */
+        justify-content: center !important; /* Centruje horizontálně */
+        align-items: center !important;   /* Centruje vertikálně */
+    }
+
+    /* Zaoblení pro hlavní mřížku kalendáře */
+    #calendar-container .fc {
+       --fc-border-radius: 0.5rem;
+    }
+</style>
+{% endblock %}    
+
+{% block title %}Kalendář termínů{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Kalendář termínů</h1>
+
+<div class="card shadow-sm rounded-5 overflow-hidden">
+    <div class="card-body rounded-top-5">
+        <div id="calendar-container p-0">
+            <div id="calendar-container" style="padding: 0.5rem; padding-bottom: 0.5rem;">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.14/index.global.min.js'></script>
+
+<script>
+    // Počkáme, až se celá stránka načte
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Najdeme ten prázdný <div> s ID 'calendar-container'
+        var calendarEl = document.getElementById('calendar-container');
+        
+        // Vytvoříme novou instanci kalendáře
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+
+            firstDay: 1, // Pondělí jako první den v týdnu
+            
+            // Nastavení vzhledu (aby ladil s Bootstrapem)
+            themeSystem: 'bootstrap5',
+            
+            // Texty tlačítek (např. "dnes")
+            locale: 'cs', 
+            
+            // Horní lišta s tlačítky
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,listWeek'
+            },
+            
+            // Klíčový řádek: Řekneme kalendáři, odkud si má brát data
+            // Použijeme URL adresu, kterou jsme vytvořili v Kroku 2
+            events: '{% url "calendar_data" %}',
+            
+            // Zajistí, že se víkendové dny budou zobrazovat
+            weekends: true,
+            
+            // Události jsou klikatelné (díky 'url' z našeho JSONu)
+            navLinks: true, 
+            
+            // Výška kalendáře, aby nebyl moc malý
+            height: 'auto'
+        });
+        
+        // "Nakreslíme" kalendář na stránku
+        calendar.render();
+    });
+</script>
+
+{% endblock %}

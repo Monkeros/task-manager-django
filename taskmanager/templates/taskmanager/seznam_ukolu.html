@@ -1,0 +1,178 @@
+{% extends "base/base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Definujeme naši vlastní třídu pro tlačítko.
+     Můžeš ji pojmenovat jakkoliv.
+    */
+    .btn-ukol-upravit {
+        /* Toto je hlavní barva (příklad: fialová) */
+        background-color: #6f42c1;
+        border-color: #6f42c1;
+        
+        /* Text uvnitř bude bílý, aby byl vidět */
+        color: #ffffff; 
+    }
+
+    /* Tohle je klíčové: Co se stane, když na tlačítko najedeš myší.
+     Musíme použít o trochu tmavší odstín.
+    */
+    .btn-ukol-upravit:hover {
+        background-color: #59369a; /* Tmavší fialová */
+        border-color: #59369a;
+        color: #ffffff;
+    }
+
+    .btn-kanban-action {
+        /* Můžeš si pohrát s číslem, 140px je dobrý start */
+        min-width: 100px; 
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block title %}Kanban: {{ projekt.nazev }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    
+    <div>
+        <h1 class="mb-0">Nástěnka: {{ projekt.nazev }}</h1>
+        <a href="{% url 'seznam_projektu' %}" class="btn btn-outline-secondary btn-sm mt-2 rounded-pill">
+            &larr; Zpět na seznam projektů
+        </a>
+    </div>
+    
+    <div class="d-flex gap-2">
+        
+        <a href="{% url 'novy_ukol' projekt.id %}" class="btn btn-success btn-kanban-action rounded-pill btn-sm">
+           + Nový úkol
+        </a>
+        
+        {% if uzivatel.role_system.nazev_role == 'Manažer' %}
+            <a href="{% url 'upravit_projekt' projekt.id %}" class="btn btn-ukol-upravit btn-kanban-action rounded-pill btn-sm">
+                Upravit projekt
+            </a>
+        {% endif %}
+        
+        <a href="{% url 'priradit_uzivatele_k_projektu' projekt.id %}" class="btn btn-primary btn-kanban-action rounded-pill btn-sm">
+            Členové týmu
+        </a>
+    </div>
+
+</div> 
+
+<hr>
+
+<div class="row mb-5">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header bg-secondary text-white rounded-top-5">
+                <h2 class="mt-1 ms-2">Nový ({{ ukoly_nove.count }})</h2>
+            </div>
+            <div class="card-body pt-3 pb-3 px-2 d-flex flex-column" style="background-color: #f8f9fa; gap: 0.75rem;">
+                
+                
+
+                {% for ukol in ukoly_nove %}
+                <div class="card kanban-card mx-2 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-3 rounded-top-4">
+                        <h5 class="card-title">
+                            <a href="{% url 'detail_ukolu' ukol.id %}" class="text-decoration-none">{{ ukol.nazev }}</a>
+                        </h5>
+                        
+                        <div class="card-meta text-muted small">
+                            <div><strong>Priorita:</strong> {{ ukol.priorita.nazev_priority }}</div>
+                            <div><strong>Termín:</strong> {{ ukol.termin|date:"d.m.Y"|default:"-" }}</div>
+                            <div class="mt-1">Vytvořeno: {{ ukol.datum_vytvoreni|date:"d.m.Y" }}</div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            {% for stitek in ukol.stitky.all %}
+                                <span class="badge bg-secondary rounded-pill">{{ stitek.nazev_stitku }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center p-3">Žádné nové úkoly.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div> <div class="col-md-4">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header bg-primary text-white rounded-top-5">
+                <h2 class="mt-1 ms-2">V řešení ({{ ukoly_v_reseni.count }})</h2>
+            </div>
+            <div class="card-body pt-3 pb-3 px-2 d-flex flex-column" style="background-color: #f8f9fa; gap: 0.75rem;">
+                {% for ukol in ukoly_v_reseni %}
+                <div class="card kanban-card mx-2 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-3 rounded-top-4">
+                        <h5 class="card-title">
+                            <a href="{% url 'detail_ukolu' ukol.id %}" class="text-decoration-none">{{ ukol.nazev }}</a>
+                        </h5>
+                        
+                        <div class="card-meta text-muted small">
+                            <div><strong>Priorita:</strong> {{ ukol.priorita.nazev_priority }}</div>
+                            <div><strong>Termín:</strong> {{ ukol.termin|date:"d.m.Y"|default:"-" }}</div>
+                            <div class="mt-1">Vytvořeno: {{ ukol.datum_vytvoreni|date:"d.m.Y" }}</div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            {% for stitek in ukol.stitky.all %}
+                                <span class="badge bg-secondary rounded-pill">{{ stitek.nazev_stitku }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center p-3">Žádné úkoly v řešení.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div> <div class="col-md-4">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header bg-success text-white rounded-top-5">
+                <h2 class="mt-1 ms-2">Dokončeno ({{ ukoly_hotove.count }})</h2>
+            </div>
+            <div class="card-body pt-3 pb-3 px-2 d-flex flex-column" style="background-color: #f8f9fa; gap: 0.75rem;">
+                {% for ukol in ukoly_hotove %}
+                <div class="card kanban-card mx-2 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-3 rounded-top-4">
+                        <h5 class="card-title">
+                            <a href="{% url 'detail_ukolu' ukol.id %}" class="text-decoration-none">{{ ukol.nazev }}</a>
+                        </h5>
+                        
+                        <div class="card-meta text-muted small">
+                            <div><strong>Priorita:</strong> {{ ukol.priorita.nazev_priority }}</div>
+                            <div class="mt-1">Vytvořeno: {{ ukol.datum_vytvoreni|date:"d.m.Y" }}</div>
+
+                            <div class="mt-1">
+                                <strong>Dokončeno: </strong>
+                                {% if ukol.termin and ukol.datum_dokonceni.date > ukol.termin %}
+                                    <span class="text-danger fw-bold">
+                                        {{ ukol.datum_dokonceni|date:"d.m.Y" }} (Po termínu)
+                                    </span>
+                                {% else %}
+                                    <span class="text-success fw-bold">
+                                        {{ ukol.datum_dokonceni|date:"d.m.Y H:i"|default:"-" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2">
+                            {% for stitek in ukol.stitky.all %}
+                                <span class="badge bg-secondary rounded-pill">{{ stitek.nazev_stitku }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center p-3">Žádné hotové úkoly.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div> </div> {% endblock %}

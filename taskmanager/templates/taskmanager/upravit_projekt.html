@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+
+{% block title %}Upravit projekt: {{ projekt.nazev }}{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h3 mb-0 ms-1">Upravit projekt: {{ projekt.nazev }}</h1>
+
+                <a href="{% url 'kanban_nastenka' projekt.id %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    &larr; Zpět na Kanban
+                </a>
+            </div>
+            <div class="card-body py-3 px-3">
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {{ formular.as_p }}
+                    
+                    <hr>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary rounded-pill">Uložit změny</dutton>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+        
+        <div class="card shadow-sm mt-4 border-danger rounded-5 overflow-hidden">
+            <div class="card-header bg-danger text-white rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h2 class="h4 mb-0">Nebezpečná Zóna</h2>
+            </div>
+            <div class="card-body">
+                <p>
+                    Smazání projektu je <strong>nevratné</strong>. Tímto smažete celý projekt,
+                    všechny úkoly v něm, všechny komentáře a všechna přiřazení.
+                </p>
+                
+                <form method="POST" action="{% url 'smazat_projekt' projekt.id %}" onsubmit="return confirm('Opravdu chcete tento projekt TRVALE smazat? Tímto smažete i VŠECHNY úkoly v něm!');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger rounded-pill">
+                        Trvale smazat tento projekt
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+{% endblock %}

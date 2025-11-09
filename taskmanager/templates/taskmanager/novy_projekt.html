@@ -1,0 +1,36 @@
+{% extends "base/base.html" %}
+
+{% block title %}Nový projekt{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h3 mb-0 ms-1">Vytvořit nový projekt</h1>
+
+                <a href="{% url 'seznam_projektu' %}" class="btn btn-outline-secondary btn-sm mb- rounded-pill">
+                    &larr; Zpět na seznam projektů
+                </a>
+            </div>
+            <div class="card-body py-3 px-3">
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {{ formular.as_p }}
+                    
+                    <hr>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success btn-primary rounded-pill">Vytvořit projekt</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

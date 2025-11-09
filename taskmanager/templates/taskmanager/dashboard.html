@@ -1,0 +1,215 @@
+{% extends "base/base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Zaoblení pro tlačítka (Dnes, <, >) */
+    #calendar-container .fc-button {
+        border-radius: 1rem !important; 
+        margin: 0 0.2rem !important;
+
+        font-size: 0.875rem !important;  /* Zmenšíme písmo */
+        padding: 0.25rem 0.5rem !important; /* Zmenšíme vnitřní odsazení */
+    }
+
+    #calendar-container .fc-listWeek-button {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* TOTO JE NOVÉ PRAVIDLO:
+       Cílíme na barevné bloky událostí (úkoly/projekty) 
+    */
+    #calendar-container .fc-event {
+        border-radius: 0rem !important;  /* Stejné zaoblení */
+        border: none !important;           /* Odstraní výchozí rámeček */
+    }
+
+    #calendar-container .fc {
+       --fc-border-radius: 1.5rem;
+    }
+
+    .card-header {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .card-header h2.h5 {
+        margin-top: 0.25rem;
+        margin-left: 0.5rem;
+    }
+
+    .list-group-item {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+</style>
+</style>
+
+
+{% endblock %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-2">Přehled (Dashboard)</h1>
+
+<hr clastt="mb-4"> 
+
+<div class="row">
+    <!-- Moje projekty -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm h-100 rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 bg-light">
+                <h2 class="h5 mb-0">Moje projekty</h2>
+            </div>
+            <div class="list-group list-group-flush overflow-auto" style="max-height: 350px;">
+                {% for projekt in moje_projekty %}
+                <a href="{% url 'kanban_nastenka' projekt.id %}" class="list-group-item list-group-item-action">
+                    <h5 class="mb-1">{{ projekt.nazev }}</h5>
+                    <p class="mb-1 text-muted small">
+                        {{ projekt.popis|truncatewords:20|default:"Žádný popis" }}
+                    </p>
+                </a>
+                {% empty %}
+                <div class="list-group-item">
+                    <p class="text-muted mb-0">Nejste členem žádných projektů.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Moje úkoly -->
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm h-100 rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 bg-light">
+                <h2 class="h5 mb-0">Moje úkoly</h2>
+            </div>
+            <div class="list-group list-group-flush overflow-auto" style="max-height: 350px;">
+                {% for ukol in moje_ukoly %}
+                <a href="{% url 'detail_ukolu' ukol.id %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">{{ ukol.nazev }}</h5>
+                        {% if ukol.termin %}
+                        <small class="text-danger">Termín: {{ ukol.termin|date:"d.m.Y" }}</small>
+                        {% else %}
+                        <small class="text-muted">Bez termínu</small>
+                        {% endif %}
+                    </div>
+                    <p class="mb-1 text-muted small">
+                        <strong>Projekt:</strong> {{ ukol.projekt.nazev }}
+                    </p>
+                </a>
+                {% empty %}
+                <div class="list-group-item">
+                    <p class="text-muted mb-0">Nemáte žádné aktivní úkoly. Skvělá práce!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Řádek s poslední aktivitou a kalendářem -->
+<div class="row mb-5">
+    <!-- Poslední aktivita (vlevo) -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100 rounded-5 overflow-hidden">
+            <div class="card-header bg-light">
+                <h2 class="h5 mb-0">Poslední aktivita</h2>
+            </div>
+
+            <div class="list-group list-group-flush overflow-auto" style="max-height: 600px;">
+                {% for udalost in seznam_aktivit %}
+    
+                    {% if udalost.url_odkaz %}
+                    <a href="{{ udalost.url_odkaz }}" class="list-group-item list-group-item-action">
+                    {% else %}
+                    <div class="list-group-item">
+                    {% endif %}
+
+                        <div class="d-flex w-100 justify-content-between">
+                            <strong class="mb-1">
+                                
+                                {% if udalost.typ == 'komentar' %}
+                                    <i class="fas fa-comment text-muted"></i>
+                                {% elif udalost.typ == 'vytvoreni' %}
+                                    <i class="fas fa-check-circle text-success"></i>
+                                {% elif udalost.typ == 'smazani' %}
+                                    <i class="fas fa-trash-alt text-danger"></i>
+                                {% endif %}
+                                
+                                {{ udalost.autor.email }}
+                            </strong>
+                            <small>{{ udalost.datum|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        
+                        <p class="mb-1 text-muted">
+                            <span class="text-primary">Projekt:</span> {{ udalost.projekt.nazev }}
+                            <br>
+                            <span class="text-dark">{{ udalost.popis_odkazu }}</span>
+                        </p>
+                        
+                        {% if udalost.typ == 'komentar' %}
+                            <p class="mb-0"><strong>Přidal komentář:</strong> {{ udalost.text_obsah }}</p>
+                        {% elif udalost.typ == 'vytvoreni' %}
+                            <p class="mb-0"><strong>Vytvořil úkol:</strong> {{ udalost.text_obsah }}</p>
+                        {% elif udalost.typ == 'smazani' %}
+                            <p class="mb-0 text-danger"><strong>Smazal úkol:</strong> {{ udalost.text_obsah }}</p>
+                        {% endif %}
+                        
+                    {% if udalost.url_odkaz %}
+                    </a>
+                    {% else %}
+                    </div>
+                    {% endif %}
+
+                {% empty %}
+                <div class="list-group-item">
+                    <p class="text-muted mb-0">Zatím žádná aktivita.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Kalendář (vpravo) -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100 rounded-5 overflow-hidden">
+            <div class="card-header bg-light">
+                <h2 class="h5 mb-0">Kalendář termínů</h2>
+            </div>
+            <div class="card-body p-2">
+                <div id="calendar-container" style="padding: 0.5rem;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.14/index.global.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar-container');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            firstDay: 1, // Pondělí jako první den v týdnu
+            themeSystem: 'bootstrap5',
+            locale: 'cs',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,listWeek'
+            },
+            events: '{% url "calendar_data" %}',
+            weekends: true,
+            navLinks: true,
+            height: 'auto'
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

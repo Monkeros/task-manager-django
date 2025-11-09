@@ -1,0 +1,70 @@
+{% extends "base/base.html" %}
+
+
+
+{% block title %}Moje Projekty - Task Manager{% endblock %}
+
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <h1 class="mb-0">Moje Projekty</h1>
+    
+    <div>
+        {% if uzivatel.role_system.nazev_role == 'Manažer' %}
+            <a href="{% url 'novy_projekt' %}" class="btn btn-success btn-sm ms-2 rounded-5">
+                + Vytvořit nový projekt
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<hr>
+
+<div class="row mb-5">
+    {% for projekt in projekty %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm rounded-5 overflow-hidden">
+                <div class="card-body rounded-top-5">
+                    <h5 class="card-title" style="margin-left: 5px;">{{ projekt.nazev }}</h5>
+                    <p class="card-text" style="margin-left: 5px;">{{ projekt.popis|truncatewords:20|default:"Žádný popis" }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                    <small class="text-muted" style="margin-left: 5px;">
+                        Vytvořeno: {{ projekt.datum_vytvoreni|date:"d.m.Y" }}
+                        <br>
+                        <span style="margin-left: 5px;">
+                        Termín: {{ projekt.termin|date:"d.m.Y"|default:"-" }}
+                        </span>
+                        {% if projekt.datum_dokonceni %}
+                            <br>
+                            <span style="margin-left: 5px;">
+                            <strong>Dokončeno: </strong>
+                            </span>
+                            {% if projekt.termin and projekt.datum_dokonceni.date > projekt.termin %}
+                                <span class="text-danger fw-bold">
+                                    {{ projekt.datum_dokonceni|date:"d.m.Y" }} (Po termínu)
+                                </span>
+                            {% else %}
+                                <span class="text-success fw-bold">
+                                    {{ projekt.datum_dokonceni|date:"d.m.Y" }}
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                    </small>
+                </div>
+                <a href="{% url 'kanban_nastenka' projekt.id %}" class="btn btn-primary m-3 rounded-5">
+                    Otevřít Kanban
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col">
+            <div class="alert alert-info">
+                Zatím vám nebyly přiřazeny žádné projekty.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

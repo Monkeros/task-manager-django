@@ -1,0 +1,81 @@
+{% extends "base/base.html" %}
+
+{% block title %}Upravit úkol: {{ ukol.nazev }}{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h3 mb-0 ms-1">Upravit úkol: {{ ukol.nazev }}</h1>
+
+                <a href="{% url 'detail_ukolu' ukol.id %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    &larr; Zpět na detail úkolu
+                </a>
+            </div>
+            <div class="card-body py-3 px-3">
+
+                <div>  <!-- Přidaný div obal pro oba formuláře -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ formular.nazev.id_for_label }}" class="form-label">Název úkolu:</label>
+                            {{ formular.nazev }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ formular.popis.id_for_label }}" class="form-label">Popis:</label>
+                            {{ formular.popis }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ formular.priorita.id_for_label }}" class="form-label">Priorita:</label>
+                                {{ formular.priorita }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ formular.termin.id_for_label }}" class="form-label">Termín:</label>
+                                {{ formular.termin }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ formular.stav.id_for_label }}" class="form-label">Stav:</label>
+                            {{ formular.stav }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ formular.stitky.id_for_label }}" class="form-label">Štítky:</label>
+                            <div class="form-control" style="height: 150px; overflow-y: auto; border-radius: .375rem;">
+                                {{ formular.stitky }}
+                            </div>
+                        </div>
+
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="submit" class="btn btn-primary btn-primary rounded-pill">Uložit změny</button>
+                            
+                            <!-- Tlačítko pro smazání je nyní mimo formulář -->
+                            <button type="button" 
+                                    class="btn btn-danger rounded-pill" 
+                                    onclick="document.getElementById('delete-form').submit(); return false;">
+                                Smazat úkol
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Samostatný formulář pro smazání -->
+                    <form id="delete-form" method="POST" action="{% url 'smazat_ukol' pk=ukol.pk %}" style="display: none;">
+                        {% csrf_token %}
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

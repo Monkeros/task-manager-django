@@ -1,0 +1,168 @@
+{% extends "base/base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Definujeme naši vlastní třídu pro tlačítko.
+     Můžeš ji pojmenovat jakkoliv.
+    */
+    .btn-ukol-upravit {
+        /* Toto je hlavní barva (příklad: fialová) */
+        background-color: #6f42c1;
+        border-color: #6f42c1;
+        
+        /* Text uvnitř bude bílý, aby byl vidět */
+        color: #ffffff; 
+    }
+
+    /* Tohle je klíčové: Co se stane, když na tlačítko najedeš myší.
+     Musíme použít o trochu tmavší odstín.
+    */
+    .btn-ukol-upravit:hover {
+        background-color: #59369a; /* Tmavší fialová */
+        border-color: #59369a;
+        color: #ffffff;
+    }
+
+    .btn-kanban-action {
+        /* Můžeš si pohrát s číslem, 140px je dobrý start */
+        min-width: 100px; 
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block title %}Úkol: {{ ukol.nazev }}{% endblock %}
+
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+        <h1 class="mb-0">{{ ukol.nazev }}</h1>
+        <a href="{% url 'kanban_nastenka' ukol.projekt.id %}" class="btn btn-outline-secondary btn-sm mt-2 rounded-pill">
+            &larr; Zpět na Kanban</a>
+    </div>
+
+    <div>
+        <a href="{% url 'upravit_ukol' ukol.id %}" class="btn btn-ukol-upravit btn-sm rounded-pill btn-kanban-action">
+            Upravit úkol
+        </a>
+        
+        {% if uzivatel.role_system.nazev_role == 'Manažer' %}
+        <a href="{% url 'priradit_uzivatele_k_ukolu' ukol.id %}" class="btn btn-info btn-sm text-white ms-2 rounded-pill btn-kanban-action">
+            Spravovat přiřazení
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<hr>
+
+<div class="row">
+
+    <div class="col-md-8">
+        
+        <div class="card shadow-sm mb-4 rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h4 mb-0 ms-1">Popis úkolu</h1>
+            </div>
+            <div class="card-body py-3 px-3 ms-1 my-0">
+                {% if ukol.popis %}
+                    <p>{{ ukol.popis|linebreaks }}</p>
+                {% else %}
+                    <p class="text-muted">Tento úkol nemá žádný popis.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <strong>Štítky:</strong>
+                    {% for stitek in ukol.stitky.all %}
+                        <span class="badge bg-secondary rounded-5">{{ stitek.nazev_stitku }}</span>
+                    {% empty %}
+                        <span class="text-muted small">Žádné štítky</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div> <div class="card shadow-sm rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h1 class="h4 mb-0 ms-0">Komentáře</h1>
+            </div>
+            <div class="card-body py-3 px-3 ms-0">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="text" class="form-control" rows="3" placeholder="Napište komentář..." required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary rounded-pill">Přidat komentář</button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+
+                {% for komentar in komentare %}
+                    <div class="mb-3 border-bottom pb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong class="text-primary">{{ komentar.autor.email }}</strong>
+                                <small class="text-muted">napsal {{ komentar.datum_vytvoreni|date:"d.m.Y H:i" }}</small>
+                            </div>
+                            {% if komentar.autor == uzivatel or uzivatel.role_system.nazev_role == 'Manažer' %}
+                            <form method="POST" action="{% url 'smazat_komentar' komentar.id %}" onsubmit="return confirm('Opravdu chcete smazat tento komentář?');" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm border-0 rounded-pill">[Smazat]</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <p class="mb-0 mt-1">{{ komentar.text|linebreaks }}</p>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-light text-center rounded-4 mb-0">
+                        Zatím zde nejsou žádné komentáře.
+                    </div>
+                {% endfor %}
+            </div>
+        </div> </div> <div class="col-md-4">
+        
+        <div class="card shadow-sm mb-4 rounded-5 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h3 class="h5 mb-0 ms-1">Informace o úkolu</h3>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <strong>Projekt:</strong> {{ ukol.projekt.nazev }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Stav:</strong> {{ ukol.stav.nazev_stavu }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Priorita:</strong> {{ ukol.priorita.nazev_priority }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Termín:</strong> {{ ukol.termin|date:"d.m.Y"|default:"Není zadán" }}
+                </li>
+                <li class="list-group-item">
+                    <strong>Vytvořeno:</strong> {{ ukol.datum_vytvoreni|date:"d.m.Y H:i" }}
+                </li>
+                {% if ukol.datum_dokonceni %}
+                <li class="list-group-item {% if ukol.termin and ukol.datum_dokonceni.date > ukol.termin %}list-group-item-danger{% else %}list-group-item-success{% endif %}">
+                    <strong>Dokončeno:</strong> {{ ukol.datum_dokonceni|date:"d.m.Y H:i" }}
+                </li>
+                {% endif %}
+            </ul>
+        </div> <div class="card shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header rounded-top-5 d-flex justify-content-between align-items-center py-3 px-3">
+                <h3 class="h5 mb-0 ms-1">Přiřazení lidé ({{ prirazeni_lidi.count }})</h3>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for prirazeni in prirazeni_lidi %}
+                <li class="list-group-item">
+                    {{ prirazeni.uzivatel.jmeno }} {{ prirazeni.uzivatel.prijmeni }}
+                    <span class="badge bg-info float-end rounded-5">{{ prirazeni.role_ukol.nazev_role }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted text-center">
+                    Žádný uživatel nebyl přiřazen.
+                </li>
+                {% endfor %}
+            </ul>
+        </div> </div> </div> {% endblock %}
